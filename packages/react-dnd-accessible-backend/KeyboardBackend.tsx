@@ -107,9 +107,10 @@ export class KeyboardBackend implements Backend {
 
   private handleGlobalKeyDown = (event: KeyboardEvent) => {
     if (this.monitor.isDragging() && isTrigger(event, Trigger.CANCEL_DRAG)) {
-      this.endDrag(event);
+      // The source is no longer available from the monitor after ending the drag.
       const sourceId = String(this.monitor.getSourceId());
       const sourceNode = this.sourceNodes.get(sourceId);
+      this.endDrag(event);
       this._announcer.announceCancel(sourceNode ?? null, sourceId);
     }
   };
