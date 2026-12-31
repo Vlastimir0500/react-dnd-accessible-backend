@@ -1,0 +1,18 @@
+name: validate
+on: {push: {branches: ['validate/**']}}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy: {fail-fast: false, matrix: {src: [upstream, fixed]}}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with: {node-version: 22}
+      - if: matrix.src == 'upstream'
+        run: |
+          git fetch --depth=1 origin main && git checkout FETCH_HEAD -- packages/react-dnd-accessible-backend
+      - run: |
+          mkdir h && cp -r packages/react-dnd-accessible-backend h/src && cp validation/check.tsx h/ && cd h && rm -f src/package.json && echo '{"type":"module"}' > package.json
+          npm i --no-audit --no-fund tsx jsdom dnd-core@16.0.1 @react-aria/live-announcer@3.3.0 react@18 react-dom@18 typescript@5.0.4 react-dnd@16.0.1 @types/react@17 >/dev/null
+          npx tsx check.tsx drop
