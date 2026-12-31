@@ -201,7 +201,7 @@ export class KeyboardBackend implements Backend {
   };
 
   private handleDrop = (event: KeyboardEvent) => {
-    if (!isTrigger(event, Trigger.DROP)) return;
+    if (!this.monitor.isDragging() || !isTrigger(event, Trigger.DROP)) return;
 
     const sourceId = String(this.monitor.getSourceId());
     const sourceNode = this.sourceNodes.get(sourceId);
